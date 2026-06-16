@@ -68,6 +68,19 @@
                             required>
                     </div>
 
+                    {{-- Filter Departemen --}}
+                    <div class="sm:col-span-1">
+                        <label for="departemen_id" class="block text-sm font-medium text-gray-700 mb-1">Departemen</label>
+                        <select name="departemen_id" id="departemen_id"
+                            class="w-full border border-gray-300 rounded-lg px-4 py-2 bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">--- Pilih ---</option>
+                            @foreach ($departemen as $dep)
+                                <option value="{{ $dep->id }}" {{ request('departemen_id') == $dep->id ? 'selected' : '' }}>
+                                    {{ $dep->kode }} - {{ $dep->deskripsi }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
                     {{-- Select Account --}}
                     <div class="sm:col-span-3">
                         <label class="block text-sm font-medium text-gray-700 mb-1">Select Account</label>

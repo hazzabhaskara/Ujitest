@@ -278,4 +278,18 @@ class ImportController extends Controller
 
         return back()->with('success', 'Data Fiscal Account  berhasil diimpor.');
     }
+
+    public function importDepartemenAkun(Request $request)
+    {
+        $request->validate([
+            'file' => 'required|file|mimes:csv,txt,xlsx,xls',
+        ]);
+
+        try {
+            Excel::import(new \App\Imports\DepartemenAkunImport, $request->file('file'));
+            return back()->with('success', 'Data Assign Account (Departemen Akun) berhasil diimpor.');
+        } catch (\Exception $e) {
+            return back()->with('error', 'Terjadi kesalahan saat impor: ' . $e->getMessage());
+        }
+    }
 }

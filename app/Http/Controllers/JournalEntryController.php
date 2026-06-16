@@ -352,6 +352,78 @@ class JournalEntryController extends Controller
                 ->with('error', 'Gagal menghapus journal entry: ' . $e->getMessage());
         }
     }
+
+    public function truncate()
+    {
+        try {
+            // Disable foreign key checks to allow truncating
+            DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+            
+            // Truncate tables
+            JournalEntryDetail::truncate();
+            JournalEntry::truncate();
+            
+            // Re-enable foreign key checks
+            DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+
+            return redirect()->route('journal_entry.index')
+                ->with('success', 'Seluruh data Journal Entry berhasil dikosongkan.');
+        } catch (\Exception $e) {
+            Log::error('Gagal truncate journal entry: ' . $e->getMessage());
+
+            return redirect()->route('journal_entry.index')
+                ->with('error', 'Gagal mengosongkan data: ' . $e->getMessage());
+        }
+    }
+
+    public function deleteByRange(Request $request)
+    {
+        $request->validate([
+            'delete_type' => 'required|in:range,year',
+            'start_date'  => 'required_if:delete_type,range|nullable|date',
+            'end_date'    => 'required_if:delete_type,range|nullable|date|after_or_equal:start_date',
+            'delete_year' => 'required_if:delete_type,year|nullable|integer|min:2000|max:2099',
+        ]);
+
+        try {
+            DB::beginTransaction();
+
+            $query = JournalEntry::query();
+
+            if ($request->delete_type === 'range') {
+                $query->whereDate('tanggal', '>=', $request->start_date)
+                      ->whereDate('tanggal', '<=', $request->end_date);
+                $keterangan = "periode {$request->start_date} s/d {$request->end_date}";
+            } else {
+                $query->whereYear('tanggal', $request->delete_year);
+                $keterangan = "tahun {$request->delete_year}";
+            }
+
+            $entries = $query->get();
+            $count   = $entries->count();
+
+            if ($count === 0) {
+                return redirect()->route('journal_entry.index')
+                    ->with('error', 'Tidak ada data Journal Entry yang ditemukan untuk ' . $keterangan . '.');
+            }
+
+            // Hapus detail terlebih dahulu
+            $ids = $entries->pluck('id');
+            JournalEntryDetail::whereIn('journal_entry_id', $ids)->delete();
+            JournalEntry::whereIn('id', $ids)->delete();
+
+            DB::commit();
+
+            return redirect()->route('journal_entry.index')
+                ->with('success', "Berhasil menghapus {$count} Journal Entry untuk {$keterangan}.");
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Gagal hapus journal entry by range: ' . $e->getMessage());
+            return redirect()->route('journal_entry.index')
+                ->with('error', 'Gagal menghapus data: ' . $e->getMessage());
+        }
+    }
+
     public function showFilterForm()
     {
         return view('journal_entry.filter_journal_entry');

@@ -89,7 +89,7 @@
         }
     </style>
 
-
+    <?php echo $__env->yieldPushContent('styles'); ?>
 </head>
 
 <body class="m-0 p-0 font-sans antialiased bg-white text-gray-800 min-h-screen overflow-y-auto">
@@ -207,4 +207,4 @@
 </body>
 
 </html>
-<?php /**PATH C:\laragon\www\rca\resources\views/layouts/app.blade.php ENDPATH**/ ?>
+<?php /**PATH C:\laragon\www\rembulancitraabadi.annamlproject.id\resources\views/layouts/app.blade.php ENDPATH**/ ?>

@@ -195,4 +195,26 @@ class ChartOfAccountController extends Controller
         //redirect to index
         return redirect()->route('chartOfAccount.index')->with(['success' => 'Data Berhasil Dihapus!']);
     }
+
+    public function truncate(): RedirectResponse
+    {
+        try {
+            // Disable foreign key checks to allow truncating master data
+            \Illuminate\Support\Facades\DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+            
+            // Truncate table
+            chartOfAccount::truncate();
+            
+            // Re-enable foreign key checks
+            \Illuminate\Support\Facades\DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+
+            return redirect()->route('chartOfAccount.index')
+                ->with('success', 'Seluruh data Account List berhasil dikosongkan.');
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Gagal truncate chart of account: ' . $e->getMessage());
+
+            return redirect()->route('chartOfAccount.index')
+                ->with('error', 'Gagal mengosongkan data: ' . $e->getMessage());
+        }
+    }
 }

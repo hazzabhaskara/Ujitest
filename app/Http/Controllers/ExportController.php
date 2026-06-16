@@ -126,4 +126,30 @@ class ExportController extends Controller
     {
         return Excel::download(new FiscalAccountExport, 'fiscal_account.xlsx');
     }
+
+    public function exportDepartemenAkunTemplate()
+    {
+        $headers = [
+            "Content-type" => "text/csv",
+            "Content-Disposition" => "attachment; filename=template_departemen_akun.csv",
+            "Pragma" => "no-cache",
+            "Cache-Control" => "must-revalidate, post-check=0, pre-check=0",
+            "Expires" => "0"
+        ];
+
+        $columns = ['kode', 'kode_akun', 'nama_akun'];
+
+        $callback = function () use ($columns) {
+            $file = fopen('php://output', 'w');
+            fputcsv($file, $columns);
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
+
+    public function exportDepartemenAkun()
+    {
+        return \Maatwebsite\Excel\Facades\Excel::download(new \App\Exports\DepartemenAkunExport, 'departemen_akun.xlsx');
+    }
 }

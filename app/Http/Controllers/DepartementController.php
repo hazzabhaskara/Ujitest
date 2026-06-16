@@ -134,4 +134,19 @@ class DepartementController extends Controller
 
         return redirect()->back()->with('success', 'Akun berhasil dihapus dari departemen.');
     }
+
+    public function destroyAssignBulk(Request $request)
+    {
+        $request->validate([
+            'departemen_id' => 'required|exists:departements,id',
+            'remove_akun_ids' => 'required|array',
+            'remove_akun_ids.*' => 'exists:departemen_akuns,id',
+        ]);
+
+        DepartemenAkun::whereIn('id', $request->remove_akun_ids)
+            ->where('departemen_id', $request->departemen_id)
+            ->delete();
+
+        return redirect()->back()->with('success', 'Akun berhasil dihapus dari departemen.');
+    }
 }

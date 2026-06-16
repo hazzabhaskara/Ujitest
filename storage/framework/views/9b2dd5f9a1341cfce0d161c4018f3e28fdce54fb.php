@@ -70,6 +70,20 @@
                     </div>
 
                     
+                    <div class="sm:col-span-1">
+                        <label for="departemen_id" class="block text-sm font-medium text-gray-700 mb-1">Departemen</label>
+                        <select name="departemen_id" id="departemen_id"
+                            class="w-full border border-gray-300 rounded-lg px-4 py-2 bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">--- Pilih ---</option>
+                            <?php $__currentLoopData = $departemen; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $dep): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                <option value="<?php echo e($dep->id); ?>" <?php echo e(request('departemen_id') == $dep->id ? 'selected' : ''); ?>>
+                                    <?php echo e($dep->kode); ?> - <?php echo e($dep->deskripsi); ?>
+
+                                </option>
+                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                        </select>
+                    </div>
+                    
                     <div class="sm:col-span-3">
                         <label class="block text-sm font-medium text-gray-700 mb-1">Select Account</label>
 
@@ -97,7 +111,7 @@
                                             data-tipe="<?php echo e(strtolower($akun->tipe_akun)); ?>">
                                             <td class="px-2 py-1">
                                                 <input type="checkbox" class="account-checkbox form-checkbox"
-                                                    value="<?php echo e($akun->kode_akun); ?> - <?php echo e($akun->nama_akun); ?>">
+                                                    value="<?php echo e($akun->kode_akun); ?>">
                                             </td>
                                             <td class="px-2 py-1">
                                                 <?php echo e($akun->kode_akun); ?> - <?php echo e($akun->nama_akun); ?>
@@ -250,4 +264,4 @@
     </script>
 <?php $__env->stopSection(); ?>
 
-<?php echo $__env->make('layouts.app', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?><?php /**PATH C:\laragon\www\rca\resources\views/buku_besar/filter_buku_besar.blade.php ENDPATH**/ ?>
+<?php echo $__env->make('layouts.app', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?><?php /**PATH C:\laragon\www\rembulancitraabadi.annamlproject.id\resources\views/buku_besar/filter_buku_besar.blade.php ENDPATH**/ ?>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\ChartOfAccount;
+use App\Departement;
 use App\Exports\BukuBesarExport;
 use App\JournalEntryDetail;
 use App\StartNewYear;
@@ -17,7 +18,8 @@ class BukuBesarController extends Controller
     {
         $account = ChartOfAccount::all();
         $tahun_buku = StartNewYear::all();
-        return view('buku_besar.filter_buku_besar', compact('account', 'tahun_buku'));
+        $departemen = Departement::orderBy('kode')->get();
+        return view('buku_besar.filter_buku_besar', compact('account', 'tahun_buku', 'departemen'));
     }
 
     private function getBukuBesarData(Request $request)
@@ -56,6 +58,11 @@ class BukuBesarController extends Controller
             ->when(!empty($selectedAccountCodes), function ($q) use ($selectedAccountCodes) {
                 $q->whereIn('journal_entry_details.kode_akun', $selectedAccountCodes);
             })
+            ->when($request->filled('departemen_id'), function ($q) use ($request) {
+                $q->whereHas('departemenAkun.departemen', function ($dq) use ($request) {
+                    $dq->where('id', $request->departemen_id);
+                });
+            })
             ->orderBy('journal_entry_details.kode_akun', 'asc')
             ->orderBy('journal_entries.tanggal', 'asc')
             ->get();
@@ -74,6 +81,11 @@ class BukuBesarController extends Controller
                 ->where('journal_entries.source', '!=', 'START NEW YEAR')
                 ->when(!empty($selectedAccountCodes), function ($q) use ($selectedAccountCodes) {
                     $q->whereIn('journal_entry_details.kode_akun', $selectedAccountCodes);
+                })
+                ->when($request->filled('departemen_id'), function ($q) use ($request) {
+                    $q->whereHas('departemenAkun.departemen', function ($dq) use ($request) {
+                        $dq->where('id', $request->departemen_id);
+                    });
                 })
                 ->groupBy('journal_entry_details.kode_akun')
                 ->get()
@@ -116,6 +128,8 @@ class BukuBesarController extends Controller
             }
         }
 
+        $departemen = Departement::orderBy('kode')->get();
+
         return [
             'accounts'         => $accounts,
             'rows'             => $rows,
@@ -124,7 +138,9 @@ class BukuBesarController extends Controller
             'end_date'         => $request->end_date,
             'saldoAwalPerAkun' => $saldoAwalPerAkun,
             'totalByType'      => $totalByType,
-            'tahun_buku' => $tahun_buku,
+            'tahun_buku'       => $tahun_buku,
+            'departemen'       => $departemen,
+            'selected_departemen_id' => $request->departemen_id,
             'showComment'      => $request->show_comment ?? 'line_comment', // Default: line comment
         ];
     }

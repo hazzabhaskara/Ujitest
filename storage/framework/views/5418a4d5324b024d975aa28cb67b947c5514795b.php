@@ -27,6 +27,16 @@
                             class="inline-flex items-center px-3 py-2 text-sm rounded-md border border-gray-300 bg-white text-gray-700 hover:bg-gray-50">
                             <i class="fas fa-file-export text-blue-500 mr-2"></i> File
                         </button>
+                        <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('chart_of_account.delete')): ?>
+                            <!-- Truncate Button -->
+                            <form action="<?php echo e(route('chartOfAccount.truncate')); ?>" method="POST" class="inline" onsubmit="return confirm('PENTING: Apakah Anda yakin ingin menghapus SELURUH data Account List? Tindakan ini tidak dapat dibatalkan.');">
+                                <?php echo csrf_field(); ?>
+                                <?php echo method_field('DELETE'); ?>
+                                <button type="submit" class="inline-flex items-center px-3 py-2 text-sm rounded-md border border-red-300 bg-red-50 text-red-700 hover:bg-red-100 font-bold ml-2">
+                                    <i class="fas fa-trash-alt mr-2"></i> Kosongkan Semua
+                                </button>
+                            </form>
+                        <?php endif; ?>
                         <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('chart_of_account.create')): ?>
                             <!-- Add Button -->
                             <a href="<?php echo e(route('chartOfAccount.create')); ?>"
@@ -292,4 +302,4 @@
     <!-- Search Filter Script -->
 <?php $__env->stopSection(); ?>
 
-<?php echo $__env->make('layouts.app', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?><?php /**PATH C:\laragon\www\rca\resources\views/chartOfAccount/index.blade.php ENDPATH**/ ?>
+<?php echo $__env->make('layouts.app', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?><?php /**PATH C:\laragon\www\rembulancitraabadi.annamlproject.id\resources\views/chartOfAccount/index.blade.php ENDPATH**/ ?>

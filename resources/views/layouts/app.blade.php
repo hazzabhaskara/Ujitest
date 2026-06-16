@@ -89,7 +89,7 @@
         }
     </style>
 
-
+    @stack('styles')
 </head>
 
 <body class="m-0 p-0 font-sans antialiased bg-white text-gray-800 min-h-screen overflow-y-auto">

@@ -116,6 +116,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/export/klasifikasiAkun', [ExportController::class, 'exportklasifikasiAkun'])->name('export.klasifikasiAkun');
     Route::post('/import/klasifikasiAkun', [ImportController::class, 'importklasifikasiAkun'])->name('import.klasifikasiAkun');
 
+    Route::delete('/chartOfAccount_truncate', 'ChartOfAccountController@truncate')->name('chartOfAccount.truncate')->middleware('permission:chart_of_account.delete');
     Route::resource('/chartOfAccount', 'ChartOfAccountController')->middleware('permission:chart_of_account.access');
     Route::get('/coa/search', [CoaSearchController::class, 'search'])->name('coa.search');
     // export dan import chart of account
@@ -136,6 +137,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/departemen/assign-account', [DepartementController::class, 'assign'])->name('departemen.assign');
     Route::post('/departemen/assign-account', [DepartementController::class, 'storeAssign'])->name('departemen.assign.store');
     Route::delete('/departemen/assign/{id}', [DepartementController::class, 'destroyAssign'])->name('departemen.assign.destroy');
+    Route::delete('/departemen/assign-bulk/remove', [DepartementController::class, 'destroyAssignBulk'])->name('departemen.assign.destroyBulk');
 
     Route::resource('/departemen', 'DepartementController')->middleware('permission:departement.access');
 
@@ -147,6 +149,11 @@ Route::middleware(['auth'])->group(function () {
     // export dan import Departemen
     Route::get('/export/Departemen', [ExportController::class, 'exportDepartemen'])->name('export.Departemen');
     Route::post('/import/Departemen', [ImportController::class, 'importDepartemen'])->name('import.Departemen');
+    
+    // export template dan import assign account (departemen akun)
+    Route::get('/export/template-departemen-akun', [ExportController::class, 'exportDepartemenAkunTemplate'])->name('export.template-departemen-akun');
+    Route::get('/export/departemen-akun', [ExportController::class, 'exportDepartemenAkun'])->name('export.departemen-akun');
+    Route::post('/import/departemen-akun', [ImportController::class, 'importDepartemenAkun'])->name('import.departemen-akun');
 
     // journal entry menu
     Route::get('/journal-entry/auto-data', [JournalEntryController::class, 'getAutoData']);
@@ -157,6 +164,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('filter_journal_entry', [JournalEntryController::class, 'showFilterForm'])->name('journal_entry.filter_journal_entry')->middleware('permission:journal_entry.access');
     // Tampilkan hasil filter
     Route::get('filter_journal_entry/result', [JournalEntryController::class, 'journalEntryFilter'])->name('journal_entry.filter_journal_entry_result');
+
+    Route::delete('journal_entry_truncate', [JournalEntryController::class, 'truncate'])->name('journal_entry.truncate')->middleware('permission:journal_entry.delete');
+    Route::delete('journal_entry_delete_range', [JournalEntryController::class, 'deleteByRange'])->name('journal_entry.delete_range')->middleware('permission:journal_entry.delete');
 
     Route::resource('journal_entry', 'JournalEntryController')->middleware('permission:journal_entry.access');
 
@@ -230,16 +240,16 @@ Route::middleware(['auth'])->group(function () {
     // sales menu 
     Route::resource('linkedAccountSales', 'linkedAccountSalesController')->middleware('permission:linked_account_sales.access');
     // linked asset controller
-    Route::resource('linkedAccountAsset', 'LinkedAccountAssetController');
+    Route::resource('linkedAccountAsset', 'LinkedAccountAssetController')->middleware('permission:linked_account_asset.access');
     Route::resource('sales_option', 'salesOptionsController')->middleware('permission:option_sales.access');
     Route::resource('sales_discount', 'SalesDiscountController')->middleware('permission:sales_discount.access');
 
     Route::resource('sales_person', 'SalesPersonController')->middleware('permission:sales_person.access');
 
 
-    Route::resource('item_category', 'ItemCategoryController');
+    Route::resource('item_category', 'ItemCategoryController')->middleware('permission:item_category.access');
 
-    Route::resource('items', 'ItemController');
+    Route::resource('items', 'ItemController')->middleware('permission:items.access');
     // export dan import items
     Route::get('/export/items', [ExportController::class, 'exportItems'])->name('export.items');
     Route::post('/import/items', [ImportController::class, 'importItems'])->name('import.items');
@@ -487,10 +497,10 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/slip-gaji/{id}/download', [SlipGajiController::class, 'download'])->name('slip.download');
 
     // crew shift karyawan
-    Route::resource('crew_shift_karyawan', 'CrewShiftKaryawanControlller');
+    Route::resource('crew_shift_karyawan', 'CrewShiftKaryawanControlller')->middleware('permission:crew_shift_karyawan.access');
 
     // group unit
-    Route::resource('group_unit', 'GroupUnitController');
+    Route::resource('group_unit', 'GroupUnitController')->middleware('permission:group_unit.access');
 
     // rekap absensi
     Route::get('/rekap-absensi', [ReportController::class, 'filter'])->name('report.absensi.filter')->middleware('permission:rekap_absensi.access');
@@ -517,16 +527,16 @@ Route::middleware(['auth'])->group(function () {
     // end payroll menu
 
     // asset menu 
-    Route::resource('kategori_asset', 'KategoriAssetController');
-    Route::resource('lokasi', 'LokasiController');
-    Route::resource('masa_manfaat', 'MasaManfaatController');
-    Route::resource('metode_penyusutan', 'MetodePenyusutanController');
+    Route::resource('kategori_asset', 'KategoriAssetController')->middleware('permission:kategori_asset.access');
+    Route::resource('lokasi', 'LokasiController')->middleware('permission:lokasi.access');
+    Route::resource('masa_manfaat', 'MasaManfaatController')->middleware('permission:masa_manfaat.access');
+    Route::resource('metode_penyusutan', 'MetodePenyusutanController')->middleware('permission:metode_penyusutan.access');
 
-    Route::resource('tangible_asset', 'TangibleAssetController');
+    Route::resource('tangible_asset', 'TangibleAssetController')->middleware('permission:tangible_asset.access');
     Route::get('/export/TangibleAsset', [ExportController::class, 'exportTangibleAsset'])->name('export.TangibleAsset');
     Route::post('/import/TangibleAsset', [ImportController::class, 'importTangibleAsset'])->name('import.TangibleAsset');
 
-    Route::resource('intangible_asset', 'IntangibleAssetController');
+    Route::resource('intangible_asset', 'IntangibleAssetController')->middleware('permission:intangible_asset.access');
     Route::get('/export/IntangibleAsset', [ExportController::class, 'exportIntangibleAsset'])->name('export.IntangibleAsset');
     Route::post('/import/IntangibleAsset', [ImportController::class, 'importIntangibleAsset'])->name('import.IntangibleAsset');
 

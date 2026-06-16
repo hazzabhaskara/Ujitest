@@ -1,135 +1,129 @@
 @extends('layouts.app')
 
 @section('content')
-    {{-- Alpine.js --}}
-    <script src="//unpkg.com/alpinejs" defer></script>
+<div class="min-h-screen bg-slate-50 py-8">
+    <div class="max-w-2xl mx-auto px-4">
 
-    {{-- Notifikasi Sukses --}}
-    @if (session('success'))
-        <div class="max-w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6">
-            <div
-                class="flex items-start bg-green-50 border-l-4 border-green-600 rounded-lg shadow-md p-4 space-x-3 animate-fade-in-down">
-                <i class="fas fa-check-circle text-green-600 text-xl mt-1"></i>
+        {{-- Notifications --}}
+        @if (session('success'))
+            <div class="mb-4 flex items-start gap-3 bg-emerald-50 border-l-4 border-emerald-500 rounded-lg p-4 shadow-sm">
+                <svg class="w-5 h-5 text-emerald-600 mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                </svg>
                 <div>
-                    <p class="font-semibold text-green-800">Berhasil!</p>
-                    <p class="text-green-700 text-sm">{{ session('success') }}</p>
+                    <p class="font-semibold text-emerald-800">Berhasil!</p>
+                    <p class="text-emerald-700 text-sm">{{ session('success') }}</p>
                 </div>
             </div>
-        </div>
-    @endif
+        @endif
 
-    @if (session('not_found'))
-        <div class="max-w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4">
-            <div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 rounded shadow">
-                <div class="flex items-center">
-                    <i class="fas fa-info-circle mr-2 text-red-600"></i>
-                    <p class="text-sm">{{ session('not_found') }}</p>
+        @if (session('not_found'))
+            <div class="mb-4 flex items-start gap-3 bg-red-50 border-l-4 border-red-500 rounded-lg p-4 shadow-sm">
+                <svg class="w-5 h-5 text-red-600 mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                </svg>
+                <p class="text-sm text-red-700">{{ session('not_found') }}</p>
+            </div>
+        @endif
+
+        {{-- Card --}}
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            {{-- Card Header --}}
+            <div class="bg-gradient-to-r from-slate-800 to-slate-700 px-6 py-4 flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="text-white font-bold text-base leading-tight">Balance Sheet</h2>
+                    <p class="text-slate-300 text-xs">Laporan Neraca Keuangan</p>
                 </div>
             </div>
-        </div>
-    @endif
 
-    {{-- Konten Utama --}}
-    <div class="py-8">
-        <div class="max-w-full mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white border border-gray-200 shadow-md rounded-xl p-6">
+            {{-- Form --}}
+            <div class="p-6">
+                <form method="GET" action="{{ route('neraca.neraca_report') }}" class="space-y-5">
 
-                <h2 class="text-xl font-semibold text-gray-800 mb-4"></h2>
-
-                <form method="GET" action="{{ route('neraca.neraca_report') }}"
-                    class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-
-                    {{-- Tanggal Akhir --}}
+                    {{-- Tanggal --}}
                     <div>
-                        <label for="end_date" class="block text-sm font-medium text-gray-700 mb-1">Tanggal</label>
-                        <input type="date" id="end_date" name="end_date" value="{{ request('end_date') }}"
-                            max="{{ now()->endOfYear()->format('Y-m-d') }}"
-                            class="w-full rounded-md border-gray-300 shadow-sm focus:ring-primary-500 focus:border-primary-500"
-                            required>
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Show Account Number</label>
-                        <div class="space-y-1">
-                            <label class="inline-flex items-center">
-                                <input type="checkbox" name="show_account_number" value="show_account_number"
-                                    class="text-blue-600 focus:ring-blue-500">
-                                <span class="ml-2 text-sm">Show Account Number</span>
-                            </label>
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Hide Accounts With Zero Balance
+                        <label for="end_date" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Tanggal Laporan
+                            <span class="text-red-500 ml-0.5">*</span>
                         </label>
-                        <div class="space-y-1">
-                            <label class="inline-flex items-center">
-                                <input type="checkbox" name="hide_account_with_zero" value="hide_account_with_zero"
-                                    class="text-blue-600 focus:ring-blue-500">
-                                <span class="ml-2 text-sm">Hide Accounts With Zero Balance</span>
-                            </label>
+                        <div class="relative">
+                            <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                            <input type="date" id="end_date" name="end_date"
+                                value="{{ request('end_date', now()->format('Y-m-d')) }}"
+                                max="{{ now()->endOfYear()->format('Y-m-d') }}"
+                                class="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-indigo-400"
+                                required>
                         </div>
                     </div>
-                    {{-- Tombol Filter --}}
-                    <div class="sm:col-span-3 flex items-center gap-2 mt-4">
-                        <button type="submit"
-                            class="inline-flex items-center px-4 py-2 bg-blue-600 text-white font-semibold text-sm rounded-md shadow hover:bg-blue-700">
-                            <i class="fas fa-filter mr-2"></i> Filter
-                        </button>
 
-                        <a href=""
-                            class="inline-flex items-center px-4 py-2 bg-gray-100 text-gray-800 font-medium text-sm rounded-md hover:bg-gray-200">
-                            <i class="fas fa-undo mr-2"></i> Reset
+                    {{-- Options --}}
+                    <div class="space-y-3">
+                        <p class="text-sm font-medium text-slate-700">Opsi Tampilan</p>
+
+                        <label class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer transition-colors">
+                            <input type="checkbox" name="show_account_number" value="show_account_number"
+                                class="mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-300"
+                                {{ request('show_account_number') == 'show_account_number' ? 'checked' : '' }}>
+                            <div>
+                                <span class="text-sm font-medium text-slate-700 block">Tampilkan Nomor Akun</span>
+                                <span class="text-xs text-slate-400">Menampilkan kode akun di samping nama akun</span>
+                            </div>
+                        </label>
+
+                        <label class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer transition-colors">
+                            <input type="checkbox" name="hide_account_with_zero" value="hide_account_with_zero"
+                                class="mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-300"
+                                {{ request('hide_account_with_zero') == 'hide_account_with_zero' ? 'checked' : '' }}>
+                            <div>
+                                <span class="text-sm font-medium text-slate-700 block">Sembunyikan Akun Saldo Nol</span>
+                                <span class="text-xs text-slate-400">Menyembunyikan akun yang tidak memiliki transaksi</span>
+                            </div>
+                        </label>
+                    </div>
+
+                    {{-- Actions --}}
+                    <div class="flex gap-2 pt-2">
+                        <button type="submit"
+                            class="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-indigo-600 text-white font-semibold text-sm rounded-lg hover:bg-indigo-700 transition-colors shadow-sm">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                            </svg>
+                            Lihat Laporan
+                        </button>
+                        <a href="{{ route('neraca.filter_neraca') }}"
+                            class="px-4 py-2.5 border border-slate-300 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-50 transition-colors flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                            </svg>
+                            Reset
                         </a>
                     </div>
                 </form>
-
             </div>
         </div>
-    </div>
-    <div>
-
 
     </div>
+</div>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const endDateInput = document.getElementById('end_date');
-            const maxDate = new Date("{{ now()->endOfYear()->format('Y-m-d') }}");
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const endDateInput = document.getElementById('end_date');
+        const maxDate = new Date("{{ now()->endOfYear()->format('Y-m-d') }}");
 
-            endDateInput.addEventListener('change', function() {
-                const selectedDate = new Date(this.value);
-
-                if (selectedDate > maxDate) {
-                    alert('Tanggal tidak boleh melebihi akhir tahun berjalan!');
-                    this.value = maxDate.toISOString().split('T')[0]; // otomatis ubah ke batas maksimum
-                }
-            });
-        });
-    </script>
-
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const selectAll = document.getElementById('select-all');
-            const checkboxes = document.querySelectorAll('.account-checkbox');
-            const hiddenInput = document.getElementById('selected_accounts');
-
-            // Toggle all checkboxes
-            selectAll.addEventListener('change', function() {
-                checkboxes.forEach(cb => cb.checked = this.checked);
-                updateSelectedAccounts();
-            });
-
-            // Update hidden input when individual checkbox changes
-            checkboxes.forEach(cb => {
-                cb.addEventListener('change', updateSelectedAccounts);
-            });
-
-            function updateSelectedAccounts() {
-                const selected = [];
-                checkboxes.forEach(cb => {
-                    if (cb.checked) selected.push(cb.value);
-                });
-                hiddenInput.value = selected.join(',');
+        endDateInput.addEventListener('change', function () {
+            const selectedDate = new Date(this.value);
+            if (selectedDate > maxDate) {
+                alert('Tanggal tidak boleh melebihi akhir tahun berjalan!');
+                this.value = maxDate.toISOString().split('T')[0];
             }
         });
-    </script>
+    });
+</script>
 @endsection

@@ -25,6 +25,33 @@
                             class="inline-flex items-center px-3 py-2 text-sm rounded-md border border-gray-300 bg-white text-gray-700 hover:bg-gray-50">
                             <i class="fas fa-file-export text-blue-500 mr-2"></i> File
                         </button>
+                        <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('journal_entry.delete')): ?>
+                            
+                            <div class="relative" id="deleteDropdownWrapper">
+                                <button type="button" id="deleteDropdownBtn"
+                                    onclick="document.getElementById('deleteDropdownMenu').classList.toggle('hidden')"
+                                    class="inline-flex items-center px-3 py-2 text-sm rounded-md border border-red-300 bg-red-50 text-red-700 hover:bg-red-100 font-bold ml-2">
+                                    <i class="fas fa-trash-alt mr-2"></i> Hapus
+                                    <i class="fas fa-chevron-down ml-2 text-xs"></i>
+                                </button>
+                                <div id="deleteDropdownMenu"
+                                    class="hidden absolute right-0 mt-1 w-52 bg-white border border-gray-200 rounded-lg shadow-lg z-50">
+                                    
+                                    <button type="button"
+                                        onclick="document.getElementById('deleteDropdownMenu').classList.add('hidden'); document.getElementById('modalHapusSemua').classList.remove('hidden')"
+                                        class="w-full flex items-center px-4 py-2.5 text-sm text-red-700 hover:bg-red-50 rounded-t-lg">
+                                        <i class="fas fa-trash mr-2 text-red-500"></i> Hapus Semua
+                                    </button>
+                                    <hr class="border-gray-100">
+                                    
+                                    <button type="button"
+                                        onclick="document.getElementById('deleteDropdownMenu').classList.add('hidden'); document.getElementById('modalHapusRange').classList.remove('hidden')"
+                                        class="w-full flex items-center px-4 py-2.5 text-sm text-orange-700 hover:bg-orange-50 rounded-b-lg">
+                                        <i class="fas fa-calendar-times mr-2 text-orange-500"></i> Hapus Range Tanggal
+                                    </button>
+                                </div>
+                            </div>
+                        <?php endif; ?>
                         <!-- Add Button -->
                         
                     </div>
@@ -76,8 +103,7 @@
                                 class="py-2 px-3 border rounded-lg text-sm border-gray-300 shadow-sm">
                                 <option value="">Semua Tahun</option>
                                 <?php $__currentLoopData = $tahunList; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $tahun): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                    <option value="<?php echo e($tahun); ?>"
-                                        <?php echo e(request('filter_tahun') == $tahun ? 'selected' : ''); ?>>
+                                    <option value="<?php echo e($tahun); ?>" <?php echo e(request('filter_tahun') == $tahun ? 'selected' : ''); ?>>
                                         <?php echo e($tahun); ?>
 
                                     </option>
@@ -132,7 +158,7 @@
                             <?php $__empty_1 = true; $__currentLoopData = $data; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
                                 <tr class="hover:bg-gray-50 transition-colors duration-150">
                                     <td class="px-2 py-1 text-center whitespace-nowrap text-sm text-gray-500">
-                                        <?php echo e($loop->iteration); ?>
+                                        <?php echo e(($data->currentPage() - 1) * $data->perPage() + $loop->iteration); ?>
 
                                     </td>
                                     <td class="px-2 py-1 text-center whitespace-nowrap">
@@ -198,10 +224,142 @@
                         </tbody>
                     </table>
                 </div>
+
+                
+                <div class="px-6 py-4 border-t border-gray-100">
+                    <div class="flex flex-col sm:flex-row justify-between items-center gap-4">
+                        <span class="text-sm text-gray-600">
+                            Menampilkan <?php echo e($data->firstItem() ?? 0); ?> - <?php echo e($data->lastItem() ?? 0); ?>
+
+                            dari <?php echo e($data->total()); ?> data
+                        </span>
+                        <?php echo e($data->links()); ?>
+
+                    </div>
+                </div>
             </div>
         </div>
     </div>
-    <!-- File Modal -->
+    
+    <div id="modalHapusSemua"
+        class="fixed inset-0 z-50 hidden bg-black bg-opacity-40 backdrop-blur-sm flex items-center justify-center">
+        <div class="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-sm mx-4">
+            <div class="flex items-center mb-4">
+                <div class="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center mr-4">
+                    <i class="fas fa-exclamation-triangle text-red-600 text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-gray-800">Hapus Semua Journal</h3>
+                    <p class="text-sm text-gray-500">Tindakan ini tidak dapat dibatalkan</p>
+                </div>
+            </div>
+            <p class="text-sm text-gray-600 mb-6">
+                Apakah Anda yakin ingin menghapus <strong class="text-red-600">SELURUH</strong> data General Journal?
+                Semua transaksi akan hilang permanen.
+            </p>
+            <div class="flex gap-3">
+                <button type="button" onclick="document.getElementById('modalHapusSemua').classList.add('hidden')"
+                    class="flex-1 px-4 py-2 rounded-lg border border-gray-300 text-gray-700 text-sm hover:bg-gray-50">
+                    Batal
+                </button>
+                <form action="<?php echo e(route('journal_entry.truncate')); ?>" method="POST" class="flex-1">
+                    <?php echo csrf_field(); ?>
+                    <?php echo method_field('DELETE'); ?>
+                    <button type="submit"
+                        class="w-full px-4 py-2 rounded-lg bg-red-600 text-white text-sm font-semibold hover:bg-red-700">
+                        <i class="fas fa-trash mr-1"></i> Ya, Hapus Semua
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    
+    <div id="modalHapusRange"
+        class="fixed inset-0 z-50 hidden bg-black bg-opacity-40 backdrop-blur-sm flex items-center justify-center">
+        <div class="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md mx-4">
+            <div class="flex items-center mb-5">
+                <div class="w-12 h-12 rounded-full bg-orange-100 flex items-center justify-center mr-4">
+                    <i class="fas fa-calendar-times text-orange-600 text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-gray-800">Hapus Range Tanggal</h3>
+                    <p class="text-sm text-gray-500">Hapus jurnal berdasarkan rentang waktu</p>
+                </div>
+            </div>
+
+            <form action="<?php echo e(route('journal_entry.delete_range')); ?>" method="POST" id="formHapusRange">
+                <?php echo csrf_field(); ?>
+                <?php echo method_field('DELETE'); ?>
+
+                
+                <div class="flex rounded-lg border border-gray-200 overflow-hidden mb-5">
+                    <label class="flex-1 text-center">
+                        <input type="radio" name="delete_type" value="range" class="sr-only" checked
+                            onchange="toggleDeleteType('range')">
+                        <span id="tabRange"
+                            class="block px-4 py-2 text-sm font-medium cursor-pointer bg-orange-500 text-white transition-colors">
+                            <i class="fas fa-calendar-alt mr-1"></i> Range Tanggal
+                        </span>
+                    </label>
+                    <label class="flex-1 text-center">
+                        <input type="radio" name="delete_type" value="year" class="sr-only"
+                            onchange="toggleDeleteType('year')">
+                        <span id="tabYear"
+                            class="block px-4 py-2 text-sm font-medium cursor-pointer bg-white text-gray-600 hover:bg-gray-50 transition-colors">
+                            <i class="fas fa-calendar mr-1"></i> Per Tahun
+                        </span>
+                    </label>
+                </div>
+
+                
+                <div id="sectionRange" class="space-y-3 mb-5">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal Mulai</label>
+                        <input type="date" name="start_date" id="rangeStartDate"
+                            class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal Akhir</label>
+                        <input type="date" name="end_date" id="rangeEndDate"
+                            class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400">
+                    </div>
+                </div>
+
+                
+                <div id="sectionYear" class="hidden mb-5">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Pilih Tahun</label>
+                    <select name="delete_year" id="deleteYear"
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400">
+                        <option value="">--- Pilih Tahun ---</option>
+                        <?php $__currentLoopData = $tahunList; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $tahun): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                            <option value="<?php echo e($tahun); ?>"><?php echo e($tahun); ?></option>
+                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                    </select>
+                </div>
+
+                <div class="bg-orange-50 border border-orange-200 rounded-lg px-4 py-2 mb-5">
+                    <p class="text-xs text-orange-700">
+                        <i class="fas fa-exclamation-circle mr-1"></i>
+                        Semua Journal Entry dalam rentang yang dipilih akan dihapus permanen.
+                    </p>
+                </div>
+
+                <div class="flex gap-3">
+                    <button type="button" onclick="document.getElementById('modalHapusRange').classList.add('hidden')"
+                        class="flex-1 px-4 py-2 rounded-lg border border-gray-300 text-gray-700 text-sm hover:bg-gray-50">
+                        Batal
+                    </button>
+                    <button type="button" onclick="konfirmasiHapusRange()"
+                        class="flex-1 px-4 py-2 rounded-lg bg-orange-600 text-white text-sm font-semibold hover:bg-orange-700">
+                        <i class="fas fa-trash-alt mr-1"></i> Hapus
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    
     <div id="fileModal"
         class="fixed inset-0 z-50 hidden bg-black bg-opacity-30 backdrop-blur-sm flex items-center justify-center">
         <div class="bg-white rounded-xl shadow-lg p-6 w-full max-w-md">
@@ -235,74 +393,77 @@
         </div>
     </div>
 
-    <script>
-        document.getElementById('menu-button').addEventListener('click', function() {
-            document.getElementById('dropdown-menu').classList.toggle('hidden');
-        });
 
-        window.addEventListener('click', function(e) {
-            const button = document.getElementById('menu-button');
-            const menu = document.getElementById('dropdown-menu');
-            if (!button.contains(e.target) && !menu.contains(e.target)) {
+    <script>
+        // ===== Tutup dropdown hapus jika klik di luar =====
+        document.addEventListener('click', function (e) {
+            const wrapper = document.getElementById('deleteDropdownWrapper');
+            const menu = document.getElementById('deleteDropdownMenu');
+            if (wrapper && menu && !wrapper.contains(e.target)) {
                 menu.classList.add('hidden');
             }
         });
-    </script>
-    <style>
-        /* Improved sticky header implementation */
-        .sticky-header {
-            position: sticky;
-            top: 0;
-            z-index: 20;
-            backdrop-filter: blur(5px);
-            background-color: rgba(255, 255, 255, 0.9);
-        }
 
-        /* Table header sticky positioning */
-        table thead {
-            position: sticky;
-            top: 68px;
-            /* Height of the sticky-header */
-            z-index: 10;
-        }
-
-        /* Beautiful scrollbar */
-        .overflow-x-auto::-webkit-scrollbar {
-            height: 8px;
-        }
-
-        .overflow-x-auto::-webkit-scrollbar-track {
-            background: #f1f1f1;
-            border-radius: 10px;
-        }
-
-        .overflow-x-auto::-webkit-scrollbar-thumb {
-            background: #c1c1c1;
-            border-radius: 10px;
-        }
-
-        .overflow-x-auto::-webkit-scrollbar-thumb:hover {
-            background: #a1a1a1;
-        }
-
-        /* Smooth transitions */
-        tr {
-            transition: background-color 0.2s ease;
-        }
-    </style>
-    <script>
-        document.getElementById('menu-button').addEventListener('click', function() {
-            document.getElementById('dropdown-menu').classList.toggle('hidden');
-        });
-
-        window.addEventListener('click', function(e) {
-            const button = document.getElementById('menu-button');
-            const menu = document.getElementById('dropdown-menu');
-            if (!button.contains(e.target) && !menu.contains(e.target)) {
-                menu.classList.add('hidden');
+        // ===== Konfirmasi hapus per baris =====
+        function confirmDelete(id) {
+            if (confirm('Apakah Anda yakin ingin menghapus Journal Entry ini?')) {
+                document.getElementById('delete-form-' + id).submit();
             }
-        });
+        }
+
+        // ===== Toggle mode hapus range: tanggal / tahun =====
+        function toggleDeleteType(type) {
+            const sectionRange = document.getElementById('sectionRange');
+            const sectionYear = document.getElementById('sectionYear');
+            const tabRange = document.getElementById('tabRange');
+            const tabYear = document.getElementById('tabYear');
+
+            if (type === 'range') {
+                sectionRange.classList.remove('hidden');
+                sectionYear.classList.add('hidden');
+                tabRange.classList.add('bg-orange-500', 'text-white');
+                tabRange.classList.remove('bg-white', 'text-gray-600');
+                tabYear.classList.add('bg-white', 'text-gray-600');
+                tabYear.classList.remove('bg-orange-500', 'text-white');
+            } else {
+                sectionRange.classList.add('hidden');
+                sectionYear.classList.remove('hidden');
+                tabYear.classList.add('bg-orange-500', 'text-white');
+                tabYear.classList.remove('bg-white', 'text-gray-600');
+                tabRange.classList.add('bg-white', 'text-gray-600');
+                tabRange.classList.remove('bg-orange-500', 'text-white');
+            }
+        }
+
+        // ===== Konfirmasi sebelum submit hapus range =====
+        function konfirmasiHapusRange() {
+            const typeEl = document.querySelector('input[name="delete_type"]:checked');
+            if (!typeEl) return;
+
+            const type = typeEl.value;
+            let pesan = '';
+
+            if (type === 'range') {
+                const start = document.getElementById('rangeStartDate').value;
+                const end = document.getElementById('rangeEndDate').value;
+                if (!start || !end) {
+                    alert('Harap isi Tanggal Mulai dan Tanggal Akhir.');
+                    return;
+                }
+                pesan = `Hapus semua Journal Entry dari ${start} s/d ${end}?\nTindakan ini tidak dapat dibatalkan.`;
+            } else {
+                const year = document.getElementById('deleteYear').value;
+                if (!year) {
+                    alert('Harap pilih Tahun yang ingin dihapus.');
+                    return;
+                }
+                pesan = `Hapus semua Journal Entry tahun ${year}?\nTindakan ini tidak dapat dibatalkan.`;
+            }
+
+            if (confirm(pesan)) {
+                document.getElementById('formHapusRange').submit();
+            }
+        }
     </script>
 <?php $__env->stopSection(); ?>
-
-<?php echo $__env->make('layouts.app', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?><?php /**PATH C:\laragon\www\rca\resources\views/journal_entry/index.blade.php ENDPATH**/ ?>
+<?php echo $__env->make('layouts.app', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?><?php /**PATH C:\laragon\www\rembulancitraabadi.annamlproject.id\resources\views/journal_entry/index.blade.php ENDPATH**/ ?>

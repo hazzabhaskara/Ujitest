@@ -27,6 +27,16 @@
                             class="inline-flex items-center px-3 py-2 text-sm rounded-md border border-gray-300 bg-white text-gray-700 hover:bg-gray-50">
                             <i class="fas fa-file-export text-blue-500 mr-2"></i> File
                         </button>
+                        @can('chart_of_account.delete')
+                            <!-- Truncate Button -->
+                            <form action="{{ route('chartOfAccount.truncate') }}" method="POST" class="inline" onsubmit="return confirm('PENTING: Apakah Anda yakin ingin menghapus SELURUH data Account List? Tindakan ini tidak dapat dibatalkan.');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="inline-flex items-center px-3 py-2 text-sm rounded-md border border-red-300 bg-red-50 text-red-700 hover:bg-red-100 font-bold ml-2">
+                                    <i class="fas fa-trash-alt mr-2"></i> Kosongkan Semua
+                                </button>
+                            </form>
+                        @endcan
                         @can('chart_of_account.create')
                             <!-- Add Button -->
                             <a href="{{ route('chartOfAccount.create') }}"
